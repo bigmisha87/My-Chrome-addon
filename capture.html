@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Full page screenshot — Misha Tools</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --line: #262b36;
+    --text: #e8eaed;
+    --muted: #9aa3b2;
+    --accent: #2d7ff9;
+    --ok: #34c759;
+    --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    padding-top: 132px;
+  }
+
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+  }
+  .titlebar {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .titlebar h1 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .titlebar .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .group > .lbl { color: var(--muted); font-size: 12px; }
+
+  .seg { display: flex; background: #0e1116; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span {
+    display: block;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    user-select: none;
+  }
+  .seg input:checked + span { background: var(--accent); color: #fff; }
+
+  select, input[type="range"] { accent-color: var(--accent); }
+  select {
+    background: #0e1116;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+
+  button {
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #0e1116;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: #3a4252; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+
+  #status { font-size: 12px; color: var(--muted); min-height: 16px; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+
+  main { padding: 16px; }
+  #shots img {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto 18px;
+    background: #fff;
+    box-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  }
+  .partlabel {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  #splitnote {
+    max-width: 760px;
+    margin: 0 auto 18px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titlebar">
+    <h1 id="pageTitle">Stitching the screenshot…</h1>
+    <div class="meta" id="pageMeta"></div>
+  </div>
+
+  <div class="controls">
+    <div class="group">
+      <span class="lbl">Save as</span>
+      <div class="seg" id="formatSeg">
+        <label><input type="radio" name="fmt" value="png"><span>PNG</span></label>
+        <label><input type="radio" name="fmt" value="jpg"><span>JPEG</span></label>
+        <label><input type="radio" name="fmt" value="pdf"><span>PDF</span></label>
+      </div>
+    </div>
+
+    <div class="group hidden" id="qualityGroup">
+      <span class="lbl">Quality</span>
+      <input type="range" id="quality" min="10" max="100" step="1">
+      <span class="lbl" id="qualityVal"></span>
+    </div>
+
+    <div class="group hidden" id="paperGroup">
+      <span class="lbl">Pages</span>
+      <select id="paper">
+        <option value="a4">A4, split into pages</option>
+        <option value="letter">Letter, split into pages</option>
+        <option value="long">One long page</option>
+      </select>
+    </div>
+
+    <div class="group hidden" id="stampGroup">
+      <label class="lbl" style="cursor:pointer">
+        <input type="checkbox" id="stamp"> add address + date
+      </label>
+    </div>
+
+    <button class="primary" id="saveBtn" disabled>⬇ Save</button>
+    <button id="copyBtn" disabled>⧉ Copy image</button>
+    <div id="status">Working…</div>
+  </div>
+</header>
+
+<main>
+  <div id="splitnote" class="hidden"></div>
+  <div id="shots"></div>
+</main>
+
+<script src="capture.js"></script>
+</body>
+</html>

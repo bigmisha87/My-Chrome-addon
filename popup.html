@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Misha Tools</title>
+  <style>
+    :root {
+      --bg: #151618;
+      --card: #1e2024;
+      --card2: #262930;
+      --line: #2f3238;
+      --text: #ececec;
+      --muted: #8d939b;
+      --accent: #4f8cff;
+      --accent-fg: #fff;
+    }
+    * { box-sizing: border-box; }
+    html { height: auto; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 340px;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      /* Chrome caps a popup at 600px; the slider in the Menu card lowers this */
+      max-height: var(--popup-max, 600px);
+      overflow-y: auto;
+    }
+    /* Side-panel mode: the page fills the panel, which is as tall as the window */
+    body.panel { width: auto; max-height: none; overflow-y: visible; }
+    body.panel .popup-only { display: none !important; }
+    body:not(.panel) .panel-only { display: none !important; }
+    .card.menu { --accent: #9ca3af; --accent-fg: #14161a; }
+
+    /* ---------- Header + quick-jump chips ---------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 12px 14px 10px;
+      background: rgba(21, 22, 24, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .brand h1 { font-size: 15px; margin: 0; font-weight: 700; color: #fff; letter-spacing: 0.01em; }
+    .brand .ver {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--card2);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .brand .ver:empty { display: none; }
+    .nav { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      padding: 3px 8px 3px 6px;
+      border-radius: 999px;
+      background: var(--card2);
+      color: #c9cdd3;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .nav a::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c);
+      flex-shrink: 0;
+    }
+    .nav a:hover { border-color: var(--c); color: #fff; }
+
+    main { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ---------- Section cards ---------- */
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 0 14px 12px;
+      scroll-margin-top: 100px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-head:hover h2 { filter: brightness(1.15); }
+    .card-head .fold {
+      width: 22px;
+      height: 22px;
+      border: 0;
+      padding: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s, background 0.15s;
+    }
+    .card-head .fold svg { width: 14px; height: 14px; display: block; }
+    .card-head:hover .fold { background: var(--card2); color: #fff; }
+    .card.collapsed .fold { transform: rotate(-90deg); }
+    .card.collapsed { padding-bottom: 0; }
+    .card.collapsed .card-head { padding-bottom: 10px; }
+    .card.collapsed > :not(.card-head) { display: none; }
+    .card.collapsed .card-head h2 { opacity: 0.75; }
+    .card-head .ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .card-head .ico svg { width: 16px; height: 16px; display: block; }
+    .card-head h2 {
+      margin: 0;
+      white-space: nowrap;
+      font-size: 12.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .card-head .tag {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--card2);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 12px 0 0;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    h3::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.8;
+    }
+
+    /* Section palette — one color per area so it's obvious what belongs where */
+    .card.display   { --accent: #a78bfa; }
+    .card.width     { --accent: #2dd4bf; --accent-fg: #0b1f1c; }
+    .card.timeline  { --accent: #f472b6; }
+    .card.vshot     { --accent: #fbbf24; --accent-fg: #221a05; }
+    .card.fullpage  { --accent: #f87171; }
+    .card.higgs     { --accent: #bef264; --accent-fg: #14200a; }
+    .card.dream     { --accent: #38bdf8; --accent-fg: #06222e; }
+    .card.suno      { --accent: #fb923c; --accent-fg: #251204; }
+    .card.gdocs     { --accent: #4a8cf7; }
+
+    /* ---------- Rows ---------- */
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    label.first { border-top: none; }
+    .row { flex: 1; padding-right: 12px; }
+    .title { color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 7px; }
+    .desc { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.35; }
+
+    /* Small site badges next to a row title */
+    .site {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: inline-grid;
+      place-items: center;
+    }
+    .site svg { width: 16px; height: 16px; display: block; }
+
+    input[type="checkbox"] {
+      appearance: none;
+      width: 36px;
+      height: 20px;
+      background: #3a3e45;
+      border-radius: 20px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+      margin: 0;
+    }
+    input[type="checkbox"]:checked { background: var(--accent); }
+    input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.15s;
+    }
+    input[type="checkbox"]:checked::after { transform: translateX(16px); }
+
+    /* Dependent control blocks */
+    #darkControls, #dimControls, #wlControls, #fpControls {
+      padding: 4px 0 2px;
+      transition: opacity 0.15s;
+    }
+    #darkControls.disabled,
+    #dimControls.disabled,
+    #wlControls.disabled,
+    #fpControls.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .slider { padding: 9px 0 2px; }
+    .slabel {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cfd3d8;
+      margin-bottom: 6px;
+    }
+    .slabel .sval { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 4px;
+      background: #3a3e45;
+      outline: none;
+      margin: 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 0;
+    }
+    .swatches { display: flex; gap: 8px; margin-top: 6px; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.on { border-color: var(--accent); }
+    .sw-neutral { background: #1b1b1b; }
+    .sw-warm    { background: #2c2317; }
+    .sw-sepia   { background: #2e2614; }
+    .sw-cool    { background: #15202c; }
+    .sw-green   { background: #18271a; }
+    label.subtle { border-top: 1px dashed var(--line); margin-top: 8px; }
+    label.unavailable { opacity: 0.45; pointer-events: none; }
+    #darkSiteHost, #wlSiteHost { color: var(--accent); font-weight: 600; }
+
+    /* Segmented pickers */
+    .seg {
+      display: flex;
+      background: var(--card2);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+      margin-top: 6px;
+    }
+    .seg label {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      padding: 6px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+      user-select: none;
+      border-top: none;
+      display: block;
+    }
+    .seg input { display: none; }
+    .seg label:has(input:checked) {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+    .hidden { display: none; }
+    .kbd {
+      background: var(--card2);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: inherit;
+      font-size: 10px;
+      color: #aaa;
+    }
+
+    .action {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+    .action:hover { filter: brightness(1.12); }
+    .action:disabled { cursor: default; opacity: 0.65; }
+    .action.ghost {
+      margin-top: 8px;
+      background: var(--card2);
+      color: #ddd;
+      font-weight: 500;
+    }
+    .action.ghost:hover { filter: none; background: #2f333a; }
+    .desc.warn { color: #ffcc7a; }
+    .status {
+      min-height: 16px;
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #aaa;
+    }
+    .status.error { color: #ff8f8f; }
+    .status.success { color: #9ad69a; }
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0 2px;
+      font-size: 13px;
+    }
+    .field .row { flex: 1; padding-right: 12px; }
+    .text-input {
+      width: 110px;
+      background: var(--card2);
+      border: 1px solid #3a3e45;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .text-input:focus { border-color: var(--accent); }
+    footer {
+      padding: 0 4px;
+      font-size: 11px;
+      color: #777;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon.png" alt="">
+      <h1>Misha Tools</h1>
+      <span class="ver" id="verTag"></span>
+    </div>
+    <nav class="nav">
+      <a href="#sec-display"  style="--c:#a78bfa">Dark mode</a>
+      <a href="#sec-width"    style="--c:#2dd4bf">Width</a>
+      <a href="#sec-timeline" style="--c:#f472b6">Timeline</a>
+      <a href="#sec-vshot"    style="--c:#fbbf24">Frame shot</a>
+      <a href="#sec-fullpage" style="--c:#f87171">Full page</a>
+      <a href="#sec-higgs"    style="--c:#bef264">Higgsfield</a>
+      <a href="#sec-dream"    style="--c:#38bdf8">Dreamina</a>
+      <a href="#sec-suno"     style="--c:#fb923c">Suno</a>
+      <a href="#sec-gdocs"    style="--c:#4a8cf7">Google Docs</a>
+      <a href="#sec-menu"     style="--c:#9ca3af">Menu</a>
+    </nav>
+  </header>
+
+  <main>
+
+  <!-- ================= DISPLAY / DARK MODE ================= -->
+  <section class="card display" id="sec-display">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+      <h2>Dark mode &amp; night</h2>
+      <span class="tag">every site</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first" id="darkSiteRow">
+      <div class="row">
+        <div class="title">Dark mode — this site only</div>
+        <div class="desc" id="darkSiteDesc"><span id="darkSiteHost">…</span> stays dark every time you visit it, without turning dark mode on everywhere</div>
+      </div>
+      <input type="checkbox" id="darkSiteToggle">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Dark mode — every site</div>
+        <div class="desc">Darkens light pages (incl. Google Docs) — photos &amp; videos keep their true colors, already-dark sites are left alone</div>
+      </div>
+      <input type="checkbox" data-dark="darkEnabled">
+    </label>
+
+    <div id="darkControls">
+      <div class="slider">
+        <div class="slabel"><span>Text brightness</span><span class="sval" data-for="textBrightness"></span></div>
+        <input type="range" min="50" max="100" data-range="textBrightness">
+      </div>
+      <div class="slider">
+        <div class="slabel"><span>Background brightness</span><span class="sval" data-for="bgBrightness"></span></div>
+        <input type="range" min="0" max="40" data-range="bgBrightness">
+      </div>
+
+      <label class="subtle">
+        <div class="row">
+          <div class="title">Keep original colors</div>
+          <div class="desc">Red, blue, yellow etc. stay themselves — only light/dark is flipped</div>
+        </div>
+        <input type="checkbox" data-opt="keepColors">
+      </label>
+
+      <label class="subtle">
+        <div class="row">
+          <div class="title">Invert images</div>
+          <div class="desc">Off: photos stay true-color. On: photos become a negative like the rest of the page. Videos have their own switch below</div>
+        </div>
+        <input type="checkbox" data-opt="invertImages">
+      </label>
+
+      <label class="subtle">
+        <div class="row">
+          <div class="title">Invert videos</div>
+          <div class="desc">Off: every player keeps its real colors — YouTube, Vimeo and any other one the extension meets, recognized by its address and its shape. On: video goes negative with the page too</div>
+        </div>
+        <input type="checkbox" data-opt="invertVideos">
+      </label>
+    </div>
+
+    <h3>Night-time dimmer</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Dim images</div>
+        <div class="desc">Lowers photo &amp; video brightness so they don't glare at night</div>
+      </div>
+      <input type="checkbox" data-dim="dimEnabled">
+    </label>
+
+    <div id="dimControls">
+      <div class="slider">
+        <div class="slabel"><span>Image brightness</span><span class="sval" data-for="dimBrightness"></span></div>
+        <input type="range" min="10" max="100" data-dim-range="dimBrightness">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SITE WIDTH ================= -->
+  <section class="card width" id="sec-width">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span>
+      <h2>Site width</h2>
+      <span class="tag">ultra-wide screens</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first" id="wlSiteRow">
+      <div class="row">
+        <div class="title">Limit width — this site only</div>
+        <div class="desc" id="wlSiteDesc"><span id="wlSiteHost">…</span> stops stretching across the whole screen, so a 100%-wide video no longer grows taller than the screen and gets cut off at the bottom</div>
+      </div>
+      <input type="checkbox" id="wlSiteToggle">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Limit width — every site</div>
+        <div class="desc">Same cap on every site you visit. Sites you switched on above keep their own width</div>
+      </div>
+      <input type="checkbox" data-opt="wlAllSites">
+    </label>
+
+    <div id="wlControls">
+      <div class="slider">
+        <div class="slabel"><span>Maximum width</span><span class="sval" data-for="wlWidth" data-unit="px"></span></div>
+        <input type="range" id="wlWidth" min="600" max="3840" step="20">
+      </div>
+      <div class="desc" id="wlWidthHint">Drag it and watch the page change behind this menu.</div>
+
+      <div class="field">
+        <div class="row">
+          <div class="title">Where the page sits</div>
+          <div class="desc">What to do with the empty space you just freed on the sides</div>
+        </div>
+      </div>
+      <div class="seg" id="wlAlignSeg">
+        <label><input type="radio" name="wlAlign" value="center"><span>Center</span></label>
+        <label><input type="radio" name="wlAlign" value="left"><span>Left</span></label>
+      </div>
+
+      <label class="subtle">
+        <div class="row">
+          <div class="title">Narrow floating bars too</div>
+          <div class="desc">Top menus and cookie strips that hover above the page ignore the width limit and stay full width. This makes them obey it — but on some sites it also makes such a bar scroll away with the page instead of sticking to the top. Leave it off unless a bar bothers you</div>
+        </div>
+        <input type="checkbox" data-opt="wlFixed">
+      </label>
+    </div>
+  </section>
+
+  <!-- ================= VIDEO TIMELINE ================= -->
+  <section class="card timeline" id="sec-timeline">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h16"/><circle cx="14" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M4 7v10"/></svg></span>
+      <h2>Video timeline</h2>
+      <span class="tag">progress &amp; speed</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">
+          <span class="site"><svg viewBox="0 0 24 24"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9ce34"/><stop offset=".5" stop-color="#ee2a7b"/><stop offset="1" stop-color="#6228d7"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#igG)"/><rect x="5.5" y="5.5" width="13" height="13" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="8" r="1" fill="#fff"/></svg></span>
+          Instagram videos
+        </div>
+        <div class="desc">Shows a seekable progress bar + time on Instagram videos (they hide their own)</div>
+      </div>
+      <input type="checkbox" data-opt="vtInstagram">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">
+          <span class="site"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#ff0033"/><path d="M9.5 7.5v9l7-4.5z" fill="#fff"/></svg></span>
+          YouTube Shorts
+        </div>
+        <div class="desc">Adds a playback-speed pill and the elapsed / total time on Shorts</div>
+      </div>
+      <input type="checkbox" data-opt="vtShorts">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">
+          <span class="site"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3a3e45"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#cfd3d8" stroke-width="1.6"/><path d="M5.5 12h13M12 5.5c-2.5 2.2-2.5 10.8 0 13M12 5.5c2.5 2.2 2.5 10.8 0 13" fill="none" stroke="#cfd3d8" stroke-width="1.3"/></svg></span>
+          All websites
+        </div>
+        <div class="desc">Show the same timeline on any playing video, on every site</div>
+      </div>
+      <input type="checkbox" data-opt="vtEverywhere">
+    </label>
+  </section>
+
+  <!-- ================= VIDEO SCREENSHOT ================= -->
+  <section class="card vshot" id="sec-vshot">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.2"/></svg></span>
+      <h2>Video frame shot</h2>
+      <span class="tag">full-res still</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <div class="field" style="padding-top:6px">
+      <div class="row">
+        <div class="title">Format</div>
+        <div class="desc">PNG is lossless; JPG is smaller</div>
+      </div>
+    </div>
+    <div class="seg" id="vsFormatSeg">
+      <label><input type="radio" name="vsFormat" value="png"><span>PNG</span></label>
+      <label><input type="radio" name="vsFormat" value="jpg"><span>JPG</span></label>
+    </div>
+
+    <div id="vsQualityBox" class="hidden">
+      <div class="slider">
+        <div class="slabel"><span>JPG quality</span><span class="sval" data-for="vsQuality"></span></div>
+        <input type="range" id="vsQuality" min="10" max="100" step="1">
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="row">
+        <div class="title">Where to send it</div>
+        <div class="desc">Save as a file, or copy straight to the clipboard</div>
+      </div>
+    </div>
+    <div class="seg" id="vsActionSeg">
+      <label><input type="radio" name="vsAction" value="download"><span>Download</span></label>
+      <label><input type="radio" name="vsAction" value="clipboard"><span>Copy</span></label>
+    </div>
+
+    <button class="action" id="vsCaptureBtn" type="button">📷 Capture frame</button>
+    <div class="status" id="vsStatus" aria-live="polite"></div>
+    <div class="desc" id="vsShortcutLine" style="margin-top:6px">Checking the shortcut…</div>
+    <div class="desc" style="margin-top:4px">Nothing happens when you press it? Chrome ignores extension shortcuts while the keyboard is set to Hebrew — switch to English and try again. If it still does nothing, another extension owns that combination; pick a free one below.</div>
+    <button class="action ghost" id="vsShortcutBtn" type="button">⌨ Set / change the shortcut</button>
+
+    <label>
+      <div class="row">
+        <div class="title">Say what happened on the shortcut</div>
+        <div class="desc">Without the menu open, a shortcut capture is silent. This pops a small message when it fails, or when the frame lands on the clipboard (a download already shows itself)</div>
+      </div>
+      <input type="checkbox" data-opt="vsShortcutFeedback">
+    </label>
+  </section>
+
+  <!-- ================= FULL PAGE SCREENSHOT ================= -->
+  <section class="card fullpage" id="sec-fullpage">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <h2>Full page screenshot</h2>
+      <span class="tag">PNG · JPG · PDF</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Enable full page capture</div>
+        <div class="desc">Scrolls the page one screen at a time, photographs each screen, and glues them into one tall image</div>
+      </div>
+      <input type="checkbox" data-opt="fpEnabled">
+    </label>
+
+    <div id="fpControls">
+      <div class="field">
+        <div class="row">
+          <div class="title">Save as</div>
+          <div class="desc">You can still change this in the result tab, after you see the shot</div>
+        </div>
+      </div>
+      <div class="seg" id="fpFormatSeg">
+        <label><input type="radio" name="fpFormat" value="png"><span>PNG</span></label>
+        <label><input type="radio" name="fpFormat" value="jpg"><span>JPEG</span></label>
+        <label><input type="radio" name="fpFormat" value="pdf"><span>PDF</span></label>
+      </div>
+
+      <div id="fpQualityBox" class="hidden">
+        <div class="slider">
+          <div class="slabel"><span>JPEG quality</span><span class="sval" data-for="fpQuality"></span></div>
+          <input type="range" id="fpQuality" min="10" max="100" step="1">
+        </div>
+      </div>
+
+      <div id="fpPaperBox" class="hidden">
+        <div class="field">
+          <div class="row">
+            <div class="title">PDF pages</div>
+            <div class="desc">The PDF holds pictures, not live text. Split pages avoid cutting a line of text in half</div>
+          </div>
+        </div>
+        <div class="seg" id="fpPaperSeg">
+          <label><input type="radio" name="fpPdfPaper" value="a4"><span>A4</span></label>
+          <label><input type="radio" name="fpPdfPaper" value="letter"><span>Letter</span></label>
+          <label><input type="radio" name="fpPdfPaper" value="long"><span>One long page</span></label>
+        </div>
+      </div>
+
+      <label>
+        <div class="row">
+          <div class="title">Hide floating bars while capturing</div>
+          <div class="desc">Menus and cookie bars that ride along with the scroll would otherwise repeat on every screen</div>
+        </div>
+        <input type="checkbox" data-opt="fpHideFixed">
+      </label>
+
+      <label>
+        <div class="row">
+          <div class="title">Wake up lazy images first</div>
+          <div class="desc">Runs down the page once before capturing, so pictures that only load when you scroll to them are there. Adds about a second</div>
+        </div>
+        <input type="checkbox" data-opt="fpPreload">
+      </label>
+
+      <button class="action" id="fpCaptureBtn" type="button">📄 Capture full page</button>
+      <div class="status" id="fpStatus" aria-live="polite"></div>
+      <div class="desc" id="fpShortcutLine" style="margin-top:6px">Checking the shortcut…</div>
+    </div>
+  </section>
+
+  <!-- ================= HIGGSFIELD ================= -->
+  <section class="card higgs" id="sec-higgs">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M7 5.5h3v5h4v-5h3v13h-3v-5h-4v5H7z" fill="#14200a"/></svg></span>
+      <h2>Higgsfield</h2>
+      <span class="tag">higgsfield.ai</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <h3>Render alert</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Sound when render finishes</div>
+        <div class="desc">Plays a chime + shows a notification when a video render on higgsfield.ai completes — even if the tab is in the background</div>
+      </div>
+      <input type="checkbox" data-opt="hfAlertEnabled">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Show render time in gallery</div>
+        <div class="desc">Top-right ⏱ badge: how long the render took (exact for new renders, ~ estimate for old ones). Top-left yellow badge: the video's length in seconds</div>
+      </div>
+      <input type="checkbox" data-opt="hfShowDuration">
+    </label>
+
+    <div class="slider">
+      <div class="slabel"><span>Render-time badge height (right ⏱)</span><span class="sval" data-for="hfDurTop" data-unit="px"></span></div>
+      <input type="range" min="0" max="400" step="2" data-range="hfDurTop">
+    </div>
+
+    <div class="slider">
+      <div class="slabel"><span>Render-time badge — in from right</span><span class="sval" data-for="hfDurRight" data-unit="px"></span></div>
+      <input type="range" min="0" max="600" step="2" data-range="hfDurRight">
+    </div>
+
+    <div class="slider">
+      <div class="slabel"><span>Length badge height (left)</span><span class="sval" data-for="hfLenTop" data-unit="px"></span></div>
+      <input type="range" min="0" max="400" step="2" data-range="hfLenTop">
+    </div>
+
+    <div class="slider">
+      <div class="slabel"><span>Length badge — in from left</span><span class="sval" data-for="hfLenLeft" data-unit="px"></span></div>
+      <input type="range" min="0" max="600" step="2" data-range="hfLenLeft">
+    </div>
+
+    <label>
+      <div class="row">
+        <div class="title">Live stopwatch while rendering</div>
+        <div class="desc">Puts a running ⏳ counter on every image or video that is still being generated, so you can see how long it has been working</div>
+      </div>
+      <input type="checkbox" data-opt="hfLiveTimer">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Clear button on Image, Video &amp; Cinema Studio</div>
+        <div class="desc">Adds a floating 🧹 Clear button next to the composer that empties the prompt and removes every attachment in one click — images, clips and sounds alike. Works in both of Cinema Studio's modes, and only ever touches the mode you are looking at. It reports what it did, so if something refuses to come off it says so instead of pretending</div>
+      </div>
+      <input type="checkbox" data-opt="hfClearButton">
+    </label>
+
+    <div class="slider">
+      <div class="slabel"><span>Clear button distance</span><span class="sval" data-for="hfClearGap" data-unit="px"></span></div>
+      <input type="range" min="0" max="240" step="5" data-range="hfClearGap">
+    </div>
+
+    <div class="slider">
+      <div class="slabel"><span>Alert volume</span><span class="sval" data-for="hfVolume"></span></div>
+      <input type="range" min="10" max="100" data-range="hfVolume">
+    </div>
+
+    <div class="field">
+      <div class="row">
+        <div class="title">Alert sound</div>
+        <div class="desc"><span id="hfSoundName">Built-in chime</span> — double-click the name to reset to the chime</div>
+      </div>
+      <input type="file" id="hfSoundFile" accept="audio/*" style="display:none">
+      <button class="action ghost" id="hfChooseSound" type="button" style="width:auto;margin:0;padding:6px 10px;font-size:12px">Choose…</button>
+    </div>
+
+    <button class="action" id="hfTestSound" type="button">🔔 Test sound</button>
+    <div class="status" id="hfStatus" aria-live="polite"></div>
+
+    <h3>Video freeze</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Freeze auto-playing videos</div>
+        <div class="desc">Stops every clip on higgsfield.ai from starting by itself — gallery tiles, banners and hover previews all stay on their first frame instead of looping in the background</div>
+      </div>
+      <input type="checkbox" data-opt="hfFreezeVideos">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Play what you click on</div>
+        <div class="desc">Pressing ▶ or clicking a clip plays it normally — only that one, never the rest of the page. Double-click any video to start or stop it by hand</div>
+      </div>
+      <input type="checkbox" data-opt="hfFreezeClickPlay">
+    </label>
+
+    <h3>Promos</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Hide the offer bar</div>
+        <div class="desc">Removes the yellow countdown strip above the site's menu ("offer expires in…") and any other promo band across the top or bottom — including the ones that come back on every page load</div>
+      </div>
+      <input type="checkbox" data-opt="hfHidePromos">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Hide floating promo cards</div>
+        <div class="desc">The upgrade / special-offer boxes that park themselves over the page. Turn this off if a real dialog ever goes missing — the bar switch above keeps working on its own</div>
+      </div>
+      <input type="checkbox" data-opt="hfHidePromoPopups">
+    </label>
+
+    <h3>Composer &amp; gallery</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Hide the template preview</div>
+        <div class="desc">Removes the little auto-playing preview card at the top of the create panel (the "GENERAL / model name / Change" block) — in every mode, for every model, including ones that ship later. The model picker below it stays, so you can still switch models — this only drops the looping preview you don't use. Your own uploads and reference images are never touched</div>
+      </div>
+      <input type="checkbox" data-opt="hfHideTemplate">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Full-width gallery</div>
+        <div class="desc">Removes the 1920px width limit so the History gallery fills your whole screen instead of a narrow strip in the middle. Use the site's own size slider (top-right of History) to pick how many columns — that setting is saved by the site</div>
+      </div>
+      <input type="checkbox" data-opt="hfWideGallery">
+    </label>
+
+    <h3>Credits</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Shekel price in the credits window</div>
+        <div class="desc">Next to every price in Top-up Credits it adds the price in shekels at today's rate, in brackets and in the site's lime colour — for example $179 (₪550). It follows the slider, and the rate refreshes every few hours</div>
+      </div>
+      <input type="checkbox" data-opt="hfShekel">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Project cost box</div>
+        <div class="desc">Inside a Cinema Studio project, adds a lime-bordered box just left of the Filter button with what the whole project has cost so far — in dollars and shekels, for every image and video together. It reads the site's own price list, so it updates by itself as you create, and failed renders (which the site refunds) are left out. Hover the box for the credit count; click it to refresh</div>
+      </div>
+      <input type="checkbox" data-opt="hfProjectCost">
+    </label>
+
+    <div class="slider">
+      <div class="slabel"><span>Price of one credit</span><span class="sval" data-for="hfCreditUsd" data-unit=" $"></span></div>
+      <input type="range" min="0.02" max="0.1" step="0.001" data-range="hfCreditUsd">
+    </div>
+    <div class="status">Turns credits into dollars. Default $0.045 is the 4,000-credit top-up pack ($179). Monthly plans run $0.04–0.075 per credit — set yours here and the box follows</div>
+  </section>
+
+  <!-- ================= DREAMINA ================= -->
+  <section class="card dream" id="sec-dream">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M7 5.5h5a6.5 6.5 0 0 1 0 13H7zm3 3v7h2a3.5 3.5 0 0 0 0-7z" fill="#06222e" fill-rule="evenodd"/></svg></span>
+      <h2>Dreamina</h2>
+      <span class="tag">dreamina.capcut.com</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <h3>Render alert</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Alert when a render finishes</div>
+        <div class="desc">Plays a short digital double-beep and shows a notification the moment a Dreamina image or video is done. Clicking the notification brings you back to the tab. Deliberately a different sound from Higgsfield's chime, so you can tell the two sites apart without looking</div>
+      </div>
+      <input type="checkbox" data-opt="dmAlertEnabled">
+    </label>
+
+    <div class="slider">
+      <div class="slabel"><span>Alert volume</span><span class="sval" data-for="dmVolume"></span></div>
+      <input type="range" min="10" max="100" data-range="dmVolume">
+    </div>
+
+    <button class="action" id="dmTestSound" type="button">🔔 Test sound</button>
+    <div class="status" id="dmStatus" aria-live="polite"></div>
+
+    <h3>Composer</h3>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Clear button</div>
+        <div class="desc">Adds a floating 🧹 Clear button just above the prompt box on the Create page. One click removes every attached reference — pictures, clips and sounds — and empties the prompt. It reports what it did, so if something refuses to come off it says so instead of pretending</div>
+      </div>
+      <input type="checkbox" data-opt="dmClearButton">
+    </label>
+  </section>
+
+  <!-- ================= SUNO ================= -->
+  <section class="card suno" id="sec-suno">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M13.5 3.5 6 13h5l-1 7.5L18 11h-5z" fill="#251204"/></svg></span>
+      <h2>Suno</h2>
+      <span class="tag">suno.com</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Credits &amp; downloads in the sidebar</div>
+        <div class="desc">Shows Credits Remaining and Downloads Remaining under your name in Suno's left navigation bar, on every page, and keeps them up to date as you create</div>
+      </div>
+      <input type="checkbox" data-opt="sunoCredits">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Hebrew lyrics right-to-left</div>
+        <div class="desc">When the lyrics on a song page or in the lyrics box are mostly Hebrew, they are aligned to the right and written right-to-left. English lyrics are left alone</div>
+      </div>
+      <input type="checkbox" data-opt="sunoRtl">
+    </label>
+  </section>
+
+  <!-- ================= GOOGLE DOCS ================= -->
+  <section class="card gdocs" id="sec-gdocs">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4a8cf7"/><path d="M14 2v5h5" fill="#a9c8fb"/><path d="M8 12h8M8 15h8M8 18h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <h2>Google Docs</h2>
+      <span class="tag">docs.google.com</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Hide selection popup</div>
+        <div class="desc">The pencil / comment / emoji bubble over selected text</div>
+      </div>
+      <input type="checkbox" data-key="hideSelectionPopup">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Hide side floating buttons</div>
+        <div class="desc">Comment / emoji / suggest icons in the right margin</div>
+      </div>
+      <input type="checkbox" data-key="hideSideBubble">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Hide top Gemini button</div>
+        <div class="desc">Sparkle "Ask Gemini" icon in the toolbar</div>
+      </div>
+      <input type="checkbox" data-key="hideTopGemini">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Hide bottom Gemini pill</div>
+        <div class="desc">Floating Gemini widget anchored to the bottom</div>
+      </div>
+      <input type="checkbox" data-key="hideBottomGemini">
+    </label>
+
+    <button class="action" id="acceptAllSuggestions" type="button">Accept all suggestions</button>
+    <div class="status" id="acceptAllStatus" aria-live="polite"></div>
+
+    <h3>Claude paste cleanup</h3>
+
+    <div class="field">
+      <div class="row">
+        <div class="title">Clean font</div>
+        <div class="desc">Font applied when cleaning Claude-pasted text</div>
+      </div>
+      <input type="text" id="cleanFont" class="text-input" placeholder="Assistant" spellcheck="false" autocomplete="off">
+    </div>
+
+    <button class="action" id="cleanFormatting" type="button">Clean Claude formatting</button>
+    <div class="status" id="cleanStatus" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= THIS MENU ================= -->
+  <section class="card menu" id="sec-menu">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></span>
+      <h2>This menu</h2>
+      <span class="tag">size &amp; place</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <div class="popup-only">
+      <div class="desc" style="padding-top:4px">Chrome never lets a toolbar menu grow past 600px, so a taller version has to live in the browser's side panel — it stretches to the full window height and stays open while you browse.</div>
+      <button class="action" id="menuOpenPanel" type="button">⇥ Open in the side panel now</button>
+    </div>
+
+    <label>
+      <div class="row">
+        <div class="title">Always open in the side panel</div>
+        <div class="desc">Clicking the toolbar icon opens this menu as a full-height side panel instead of a small popup. Chrome's own ✕ in the panel closes it</div>
+      </div>
+      <input type="checkbox" data-opt="menuSidePanel">
+    </label>
+
+    <div class="slider popup-only">
+      <div class="slabel"><span>Popup height</span><span class="sval" data-for="menuPopupHeight" data-unit="px"></span></div>
+      <input type="range" min="300" max="600" step="10" data-range="menuPopupHeight">
+    </div>
+    <div class="desc popup-only">600 is Chrome's ceiling. Lower it if you prefer a shorter menu that scrolls</div>
+    <div class="desc panel-only" style="padding-top:6px">You are in the side panel. Drag its left edge to change the width — Chrome remembers it</div>
+  </section>
+
+  <footer>Dark mode applies instantly. Google Docs: if the doc was already open, refresh it once so the dark text kicks in.</footer>
+
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
