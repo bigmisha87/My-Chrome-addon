@@ -184,6 +184,7 @@
     .card.higgs     { --accent: #bef264; --accent-fg: #14200a; }
     .card.dream     { --accent: #38bdf8; --accent-fg: #06222e; }
     .card.suno      { --accent: #fb923c; --accent-fg: #251204; }
+    .card.insta     { --accent: #e1306c; }
     .card.gdocs     { --accent: #4a8cf7; }
 
     /* ---------- Rows ---------- */
@@ -919,6 +920,24 @@
         <div class="desc">Adds a floating 🧹 Clear button just above the prompt box on the Create page. One click removes every attached reference — pictures, clips and sounds — and empties the prompt. It reports what it did, so if something refuses to come off it says so instead of pretending</div>
       </div>
       <input type="checkbox" data-opt="dmClearButton">
+    </label>
+  </section>
+
+  <!-- ================= INSTAGRAM ================= -->
+  <section class="card insta" id="sec-insta">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24"><defs><linearGradient id="igH" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9ce34"/><stop offset=".5" stop-color="#ee2a7b"/><stop offset="1" stop-color="#6228d7"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#igH)"/><rect x="5.5" y="5.5" width="13" height="13" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="8" r="1" fill="#fff"/></svg></span>
+      <h2>Instagram</h2>
+      <span class="tag">instagram.com</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">Underline the collections a post is in</div>
+        <div class="desc">In the Collections list that opens over the save button, every collection the post is already saved in gets a thick underline in Instagram's own colors — instead of just slightly bolder text</div>
+      </div>
+      <input type="checkbox" data-opt="igCollections">
     </label>
   </section>
 

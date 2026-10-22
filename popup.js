@@ -48,6 +48,7 @@ const DIM_DEFAULTS = {
   dmVolume: 80,
   sunoCredits: true,
   sunoRtl: true,
+  igCollections: true,
   vsShortcutFeedback: true,
   fpEnabled: true,
   fpHideFixed: true,
