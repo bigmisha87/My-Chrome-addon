@@ -181,6 +181,7 @@
     .card.timeline  { --accent: #f472b6; }
     .card.vshot     { --accent: #fbbf24; --accent-fg: #221a05; }
     .card.fullpage  { --accent: #f87171; }
+    .card.images    { --accent: #34d399; --accent-fg: #052016; }
     .card.higgs     { --accent: #bef264; --accent-fg: #14200a; }
     .card.dream     { --accent: #38bdf8; --accent-fg: #06222e; }
     .card.suno      { --accent: #fb923c; --accent-fg: #251204; }
@@ -247,7 +248,8 @@
     #darkControls.disabled,
     #dimControls.disabled,
     #wlControls.disabled,
-    #fpControls.disabled {
+    #fpControls.disabled,
+    #imgControls.disabled {
       opacity: 0.4;
       pointer-events: none;
     }
@@ -411,6 +413,7 @@
       <a href="#sec-timeline" style="--c:#f472b6">Timeline</a>
       <a href="#sec-vshot"    style="--c:#fbbf24">Frame shot</a>
       <a href="#sec-fullpage" style="--c:#f87171">Full page</a>
+      <a href="#sec-images"   style="--c:#34d399">Images</a>
       <a href="#sec-higgs"    style="--c:#bef264">Higgsfield</a>
       <a href="#sec-dream"    style="--c:#38bdf8">Dreamina</a>
       <a href="#sec-suno"     style="--c:#fb923c">Suno</a>
@@ -721,6 +724,39 @@
     </div>
   </section>
 
+  <!-- ================= IMAGES ================= -->
+  <section class="card images" id="sec-images">
+    <div class="card-head">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>
+      <h2>Download images</h2>
+      <span class="tag">Any site</span>
+      <button class="fold" type="button" aria-label="Collapse or expand this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+
+    <label class="first">
+      <div class="row">
+        <div class="title">All images on this page</div>
+        <div class="desc">Opens a panel over the page with every picture it has, biggest first: normal pictures at the largest size the site offers, background pictures, video covers, drawn icons, and pictures already loaded that the page no longer shows. Pick some and download, or download them all. Esc closes it</div>
+      </div>
+      <input type="checkbox" data-opt="imgGallery">
+    </label>
+
+    <div id="imgControls">
+      <button class="action" id="imgGalleryBtn" type="button">🖼 Show all images on this page</button>
+      <div class="status" id="imgStatus" aria-live="polite"></div>
+    </div>
+
+    <label>
+      <div class="row">
+        <div class="title">"Download the image here" on right-click</div>
+        <div class="desc">Right-click any picture and save it, even where the site hides Chrome's own "Save image as" behind an invisible cover (Instagram does this)</div>
+      </div>
+      <input type="checkbox" data-opt="imgContextMenu">
+    </label>
+
+    <div class="desc" style="margin-top:6px">Files go to Downloads › Misha Tools › the site's name, without asking where to save.</div>
+  </section>
+
   <!-- ================= HIGGSFIELD ================= -->
   <section class="card higgs" id="sec-higgs">
     <div class="card-head">
@@ -938,6 +974,14 @@
         <div class="desc">In the Collections list that opens over the save button, every collection the post is already saved in gets a thick underline in Instagram's own colors — instead of just slightly bolder text</div>
       </div>
       <input type="checkbox" data-opt="igCollections">
+    </label>
+
+    <label>
+      <div class="row">
+        <div class="title">Search box on your Saved pages</div>
+        <div class="desc">Adds a search box to the top of your Saved page and every collection. Finds saved posts by words in the caption, the account name, or text written on the picture. The first visit reads your whole saved list once (about 2 minutes for 600 posts) and keeps it in this browser; after that new saves show up right away</div>
+      </div>
+      <input type="checkbox" data-opt="igSavedSearch">
     </label>
   </section>
 

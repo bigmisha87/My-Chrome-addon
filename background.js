@@ -5,6 +5,8 @@ importScripts('fullpage.js');
 importScripts('hf-shekel-bg.js');
 // Dreamina render alert (sound + notification).
 importScripts('dm-alert-bg.js');
+// Image grabber: save any picture, gallery + right-click item.
+importScripts('img-bg.js');
 
 // Video Screenshot
 //

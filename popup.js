@@ -49,6 +49,9 @@ const DIM_DEFAULTS = {
   sunoCredits: true,
   sunoRtl: true,
   igCollections: true,
+  igSavedSearch: true,
+  imgGallery: true,
+  imgContextMenu: true,
   vsShortcutFeedback: true,
   fpEnabled: true,
   fpHideFixed: true,
@@ -618,6 +621,48 @@ fpCaptureBtn.addEventListener('click', async () => {
     fpStatus.className = 'status error';
   } finally {
     fpCaptureBtn.disabled = false;
+  }
+});
+
+/* ---------- Download images ---------- */
+const imgGalleryBtn = document.getElementById('imgGalleryBtn');
+const imgStatus = document.getElementById('imgStatus');
+const imgControls = document.getElementById('imgControls');
+const imgGalleryToggle = document.querySelector('input[data-opt="imgGallery"]');
+
+const IMG_ERRORS = {
+  'no-tab': 'Could not read the active tab.',
+  'restricted-page': "Chrome doesn't allow this on this page.",
+  'inject-failed': 'Refresh the page and try again.',
+  disabled: 'Switch "All images on this page" on first.',
+  'no-result': 'Something went wrong. Refresh and try again.',
+};
+
+function reflectImgGallery(on) {
+  imgControls.classList.toggle('disabled', !on);
+}
+chrome.storage.sync.get({ imgGallery: true }, (s) => reflectImgGallery(s.imgGallery));
+imgGalleryToggle.addEventListener('change', () => reflectImgGallery(imgGalleryToggle.checked));
+
+imgGalleryBtn.addEventListener('click', async () => {
+  imgGalleryBtn.disabled = true;
+  imgStatus.textContent = '';
+  imgStatus.className = 'status';
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'IMG_GALLERY' });
+    if (res?.ok) {
+      if (!inPanel) window.close();
+      imgStatus.textContent = 'Opened on the page ✓';
+      imgStatus.className = 'status success';
+    } else {
+      imgStatus.textContent = IMG_ERRORS[res?.error] || 'Could not open. Refresh the page and try again.';
+      imgStatus.className = 'status error';
+    }
+  } catch (e) {
+    imgStatus.textContent = 'Refresh the page and try again.';
+    imgStatus.className = 'status error';
+  } finally {
+    imgGalleryBtn.disabled = false;
   }
 });
 

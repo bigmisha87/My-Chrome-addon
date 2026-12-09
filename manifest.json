@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Misha Tools",
-  "version": "3.27.0",
-  "description": "Full page screenshots to PNG/JPEG/PDF, dark mode per-site or everywhere, night-time image dimmer, site width limit for ultra-wide screens, video timeline overlay with speed control (Instagram + YouTube Shorts), full-res video screenshots, Higgsfield render-done sound alert + auto-play video freeze + shekel prices in the credits window + total project cost in dollars and shekels, Suno credits and downloads in the sidebar + Hebrew lyrics right-to-left, an Instagram-colored underline on the collections a post is saved in — plus the Google Docs cleanup tools.",
-  "permissions": ["storage", "activeTab", "scripting", "offscreen", "notifications", "sidePanel"],
+  "version": "3.29.1",
+  "description": "Full page screenshots to PNG/JPEG/PDF, dark mode per-site or everywhere, night-time image dimmer, site width limit for ultra-wide screens, video timeline overlay with speed control (Instagram + YouTube Shorts), full-res video screenshots, Higgsfield render-done sound alert + auto-play video freeze + shekel prices in the credits window + total project cost in dollars and shekels, Suno credits and downloads in the sidebar + Hebrew lyrics right-to-left, an Instagram-colored underline on the collections a post is saved in + a search box on your Instagram Saved pages, a download-any-image gallery and right-click item for every site — plus the Google Docs cleanup tools.",
+  "permissions": ["storage", "activeTab", "scripting", "offscreen", "notifications", "sidePanel", "downloads", "contextMenus"],
   "icons": { "128": "icon.png" },
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -36,6 +36,12 @@
       "matches": ["<all_urls>"],
       "js": ["width-limit.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["img-grab.js"],
+      "run_at": "document_idle",
+      "all_frames": true
     },
     {
       "matches": ["https://docs.google.com/*"],
@@ -123,6 +129,11 @@
     {
       "matches": ["https://www.instagram.com/*"],
       "js": ["ig-collections.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["ig-saved-search.js"],
       "run_at": "document_idle"
     },
     {
