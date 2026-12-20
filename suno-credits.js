@@ -12,6 +12,9 @@
  *
  *   credits   = total_credits_left
  *   downloads = plan limit - used + extra bought (matches the account page)
+ *   plan date = renews_on while the plan auto-renews ("Renews"); once it is
+ *               cancelled Suno drops renews_on, and last_subscription_period_end
+ *               is the day it stops ("Ends"). Shown as DD.MM.YYYY.
  *
  * WHERE IT GOES: Suno's markup has no stable ids, so the profile row is found
  * by position (last item of the main nav group) and the block is inserted
@@ -28,12 +31,13 @@
   const DEFAULTS = { sunoCredits: true };
 
   let enabled = false;
-  let data = null;            // { credits, downloads } once the first fetch lands
+  let data = null;            // { credits, downloads, sub } once the first fetch lands
   let timer = null;
   let observer = null;
   let placing = false;
 
   const ICON_CREDITS = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.2h5.6L9.5 22 19 10.2h-5.7z"/></svg>';
+  const ICON_PLAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>';
   const ICON_DOWNLOADS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
 
   function ensureStyle() {
@@ -68,6 +72,10 @@
 }
 [data-collapsed="true"] #${NODE_ID} .mt-sc-label { display: none; }
 [data-collapsed="true"] #${NODE_ID} .mt-sc-val { font-size: 11px; margin-top: 3px; }
+/* The plan date is too wide for the collapsed bar: show DD.MM there. */
+#${NODE_ID} .mt-sc-short { display: none; }
+[data-collapsed="true"] #${NODE_ID} .mt-sc-full { display: none; }
+[data-collapsed="true"] #${NODE_ID} .mt-sc-short { display: inline; }
 `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -87,6 +95,7 @@
     node.id = NODE_ID;
     node.appendChild(row('credits', 'Credits', ICON_CREDITS));
     node.appendChild(row('downloads', 'Downloads', ICON_DOWNLOADS));
+    node.appendChild(row('plan', 'Renews', ICON_PLAN));
     return node;
   }
 
@@ -102,6 +111,54 @@
     };
     set('credits', 'Credits', data && data.credits);
     set('downloads', 'Downloads', data && data.downloads);
+    renderPlan(node);
+  }
+
+  const pad = (n) => String(n).padStart(2, '0');
+
+  // Day first, zero padded, in your own time zone: 21.04.2027.
+  function formatDate(d) {
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  }
+
+  function renderPlan(node) {
+    const r = node.querySelector('[data-kind="plan"]');
+    if (!r) return;
+    const sub = data && data.sub;
+    // No paid plan (free account), or the numbers have not landed yet.
+    r.hidden = data != null && !sub;
+    if (!sub) return;
+    const d = sub.date;
+    r.querySelector('.mt-sc-label').textContent = sub.renews ? 'Renews' : 'Ends';
+    const val = r.querySelector('.mt-sc-val');
+    val.innerHTML = '';
+    const full = document.createElement('span');
+    full.className = 'mt-sc-full';
+    full.textContent = formatDate(d);
+    const short = document.createElement('span');
+    short.className = 'mt-sc-short';
+    short.textContent = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
+    val.append(full, short);
+    const days = Math.max(0, Math.ceil((d - Date.now()) / 86400000));
+    const kind = sub.period === 'year' ? 'Yearly' : sub.period === 'month' ? 'Monthly' : '';
+    r.title = [
+      sub.plan ? `${sub.plan}${kind ? ` · ${kind}` : ''}` : kind,
+      `${sub.renews ? 'Renews' : 'Ends'} on ${formatDate(d)} · ${days} days left`,
+    ].filter(Boolean).join('\n');
+  }
+
+  // Which day the paid plan renews or stops, from the same billing answer.
+  function readPlan(j) {
+    if (!j.is_active) return null;
+    const plan = j.plan && j.plan.name;
+    if (plan && /free/i.test(plan)) return null;
+    const renewing = j.renews_on ? new Date(j.renews_on) : null;
+    if (renewing && !isNaN(renewing)) {
+      return { date: renewing, renews: true, period: j.period, plan };
+    }
+    const end = j.last_subscription_period_end ? new Date(j.last_subscription_period_end) : null;
+    if (end && !isNaN(end)) return { date: end, renews: false, period: j.period, plan };
+    return null;
   }
 
   // The profile row is the last item of the main nav group (Home, Explore,
@@ -179,7 +236,7 @@
           - (d.current_period_downloads_used || 0)
           + (d.additional_download_remaining || 0));
       }
-      data = { credits: j.total_credits_left, downloads };
+      data = { credits: j.total_credits_left, downloads, sub: readPlan(j) };
       render();
     } catch (e) {
       /* offline or Suno hiccup: keep the last numbers */
