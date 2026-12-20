@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Misha Tools",
-  "version": "3.26.0",
+  "version": "3.26.1",
   "description": "Full page screenshots to PNG/JPEG/PDF, dark mode per-site or everywhere, night-time image dimmer, site width limit for ultra-wide screens, video timeline overlay with speed control (Instagram + YouTube Shorts), full-res video screenshots, Higgsfield render-done sound alert + auto-play video freeze + shekel prices in the credits window + total project cost in dollars and shekels, Suno credits and downloads in the sidebar + Hebrew lyrics right-to-left — plus the Google Docs cleanup tools.",
   "permissions": ["storage", "activeTab", "scripting", "offscreen", "notifications", "sidePanel"],
   "icons": { "128": "icon.png" },

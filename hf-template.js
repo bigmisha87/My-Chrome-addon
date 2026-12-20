@@ -36,6 +36,26 @@
 // reference images and start frames sit in a file-picker group and are small,
 // so they fail on two counts at once.
 //
+// THE GALLERY IS OFF LIMITS (3.26.1)
+// On higgsfield.ai/ai/video the "My generations" gallery sits right next to
+// the composer, and its tiles are also big clips with small buttons on them.
+// Hovering a tile swaps its still for a <video>, and the list is virtual —
+// rows are absolutely-positioned divs shifted with translateY and recycled as
+// you scroll. That made gallery tiles (and whole rows) look like the template
+// card, so they were hidden: thumbnails vanished on hover and the Today /
+// December 17 rows came up empty. Three things now keep the gallery safe:
+//
+//   • anything inside a repeating list — a virtual row, or a block with three
+//     or more tiles side by side — is never a candidate;
+//   • the card must sit in the composer's own column (it has to overlap the
+//     prompt box horizontally), and there must be a prompt box at all;
+//   • a card holds one piece of media, not a row of them.
+//
+// Every scan also re-checks whatever is already marked and puts back anything
+// that no longer passes — including leftovers from an earlier version of the
+// extension, whose own memory is gone after a reload — restoring the display
+// value saved in data-gdc-tpl-display.
+//
 // Everything hidden is remembered, so turning the toggle off puts the card
 // back exactly as it was, live, with no refresh. Clips inside a hidden card
 // are also paused and muted — display:none alone does not stop a video, and a
@@ -164,6 +184,82 @@
     return false;
   }
 
+  /* ---------- the gallery, and the composer's column ---------- */
+
+  // A tile in a list: a parent with several children that each hold a clip or
+  // a figure. The composer has one such block (the card) per column, never
+  // three in a row.
+  function isRepeatingList(el) {
+    let n = 0;
+    for (const c of el.children) {
+      if (c.matches('figure, video') || c.querySelector('figure, video')) {
+        n += 1;
+        if (n >= 3) return true;
+      }
+    }
+    return false;
+  }
+
+  // A row of a virtualised list: absolutely positioned and shifted into place
+  // with a transform. The composer panel is laid out normally.
+  function isVirtualRow(el) {
+    const t = el.style && el.style.transform;
+    if (!t || !/translate/i.test(t)) return false;
+    const pos = el.style.position || getComputedStyle(el).position;
+    return pos === 'absolute';
+  }
+
+  function inGallery(el) {
+    // Tiles sit a few levels inside their grid; further out than that the
+    // "siblings with clips" test would start matching the page's own columns.
+    let depth = 0;
+    for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement, depth += 1) {
+      if (isVirtualRow(a)) return true;
+      if (depth < 6 && a.parentElement && isRepeatingList(a.parentElement)) return true;
+    }
+    return false;
+  }
+
+  function promptBox() {
+    return document.querySelector('[data-lexical-editor="true"], [data-lexical-editor], textarea, [contenteditable="true"]');
+  }
+
+  // A hidden element has no box of its own, so measure the nearest ancestor
+  // that still has one.
+  function rectOf(el) {
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      const r = a.getBoundingClientRect();
+      if (r.width && r.height) return r;
+    }
+    return null;
+  }
+
+  // The template card sits at the top of the same column as the prompt box.
+  // The gallery is a separate column beside it, so it never overlaps.
+  function inComposerColumn(el) {
+    const box = promptBox();
+    if (!box) return false;
+    const b = box.getBoundingClientRect();
+    const r = rectOf(el);
+    if (!r || !b.width) return false;
+    return r.left < b.right && r.right > b.left;
+  }
+
+  function mediaCount(el) {
+    return el.querySelectorAll('video, img, figure').length;
+  }
+
+  // Everything a card must be, checked without measuring the card itself, so
+  // it works on one that is already hidden too.
+  function stillACard(el) {
+    if (!el.isConnected || inGallery(el)) return false;
+    if (el.querySelector('[data-lexical-editor], textarea, [contenteditable="true"], input[type="file"]')) return false;
+    if (el.querySelector(TYPING)) return false;
+    if (el.querySelectorAll('video, img').length > 3) return false;
+    if (!inComposerColumn(el)) return false;
+    return true;
+  }
+
   /* ---------- finding the card around a clip ---------- */
 
   // Is this clip inside the composer itself? Used only to let a site-hosted
@@ -187,17 +283,21 @@
     let best = el;
     let p = el.parentElement;
     for (let up = 0; p && up < 3; up += 1, p = p.parentElement) {
-      if (isBoundary(p) || p.children.length !== 1 || isUnsafe(p)) break;
+      if (isBoundary(p) || p.children.length !== 1 || isUnsafe(p) || isVirtualRow(p)) break;
       best = p;
     }
     return best;
   }
 
   function cardFor(media) {
+    if (inGallery(media)) return null;
     let el = media.parentElement;
     for (let up = 0; el && up < 8; up += 1, el = el.parentElement) {
-      if (isBoundary(el) || isUnsafe(el)) return null;
-      if (qualifies(el, media)) return lift(el);
+      if (isBoundary(el) || isUnsafe(el) || isRepeatingList(el)) return null;
+      if (qualifies(el, media)) {
+        const card = lift(el);
+        return stillACard(card) && mediaCount(card) <= 3 ? card : null;
+      }
     }
     return null;
   }
@@ -248,18 +348,37 @@
     hidden.add(el);
   }
 
+  function restore(el) {
+    try {
+      const prev = el.dataset.gdcTplDisplay || '';
+      el.removeAttribute(MARK);
+      el.style.removeProperty('display');
+      if (prev) el.style.display = prev;
+      delete el.dataset.gdcTplDisplay;
+      unquiet(el);
+    } catch (_) {}
+    hidden.delete(el);
+  }
+
+  // Every element carrying our marks, whether this copy of the script put
+  // them there or an earlier one did (an extension reload forgets `hidden`
+  // but leaves the page as it was).
+  function marked() {
+    return document.querySelectorAll(`[${MARK}], [data-gdc-tpl-display]`);
+  }
+
   function restoreAll() {
-    for (const el of hidden) {
-      try {
-        el.removeAttribute(MARK);
-        const prev = el.dataset.gdcTplDisplay || '';
-        el.style.removeProperty('display');
-        if (prev) el.style.display = prev;
-        delete el.dataset.gdcTplDisplay;
-        unquiet(el);
-      } catch (_) {}
-    }
+    for (const el of [...hidden, ...marked()]) restore(el);
     hidden.clear();
+  }
+
+  // Put back anything marked that is no longer the template card — a
+  // recycled gallery row, a tile that was caught by mistake.
+  function repair() {
+    for (const el of marked()) {
+      if (!stillACard(el)) restore(el);
+      else hidden.add(el);
+    }
   }
 
   /* ---------- the scan ---------- */
@@ -275,6 +394,7 @@
   function scan() {
     if (!ready || !enabled || !document.body) return;
     prune();
+    repair();
     candidates().forEach(hide);
   }
 
