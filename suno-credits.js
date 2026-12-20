@@ -109,10 +109,14 @@
   // collapsed, so it is found by position instead: the group is whatever
   // contains the Home link, and the profile row is its last <div> (the other
   // items are links). Returns null when you are logged out and there is none.
+  // The Suno logo above the menu also links to /discover (since Dec 2026), so
+  // the group is the parent of a /discover link that sits next to /create.
   function findProfileRow() {
     const sidebar = document.querySelector('[class*="group/sidebar"]');
-    const home = sidebar && sidebar.querySelector('a[href="/discover"]');
-    const group = home && home.parentElement;
+    if (!sidebar) return null;
+    const group = [...sidebar.querySelectorAll('a[href="/discover"]')]
+      .map((a) => a.parentElement)
+      .find((p) => p && p.querySelector(':scope > a[href="/create"]'));
     if (!group) return null;
     const items = [...group.children].filter((el) => el.id !== NODE_ID);
     const last = items[items.length - 1];

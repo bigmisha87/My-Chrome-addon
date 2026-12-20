@@ -9,7 +9,7 @@
 // in CREDITS. This file turns credits into money:
 //   • dollars = credits × "price per credit" (a slider in the popup — the right
 //     number depends on the plan or top-up pack the credits were bought on; the
-//     default is the 4,000-credit top-up pack, $179 / 4,000 ≈ $0.045);
+//     default is the 4,000-credit top-up pack, $230 / 4,000 = $0.0575, Dec 2026);
 //   • shekels = dollars × today's rate, from the same background worker the
 //     Top-up Credits shekel prices use (hf-shekel-bg.js).
 // Nothing is generated or bought — it only reads.
@@ -26,7 +26,7 @@
 (() => {
   const ATTR = 'data-gdc-cost';
   const LIME = '#d1fe17';
-  const DEFAULTS = { hfProjectCost: true, hfCreditUsd: 0.045 };
+  const DEFAULTS = { hfProjectCost: true, hfCreditUsd: 0.0575 };
   const ROUTE_RE = /^\/generate\/@([^/]+)\/([^/]+)/;
 
   const REFRESH_MS = 30 * 1000;
@@ -139,7 +139,7 @@
     if (!r) return state.status === 'error' ? 'Project cost unavailable: ' + state.error : 'Reading the project…';
     const lines = [
       fmtInt(r.credits) + ' credits across ' + r.counted + ' creation' + (r.counted === 1 ? '' : 's'),
-      'At $' + usdPerCredit.toFixed(3) + ' per credit' + (rate ? ' · $1 = ₪' + rate.toFixed(2) : ''),
+      'At $' + usdPerCredit.toFixed(4) + ' per credit' + (rate ? ' · $1 = ₪' + rate.toFixed(2) : ''),
       'Estimated from the site\'s price list. Failed renders are refunded, so they are left out.',
     ];
     if (r.unpriced) {

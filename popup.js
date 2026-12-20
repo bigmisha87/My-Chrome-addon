@@ -42,7 +42,7 @@ const DIM_DEFAULTS = {
   hfWideGallery: true,
   hfShekel: true,
   hfProjectCost: true,
-  hfCreditUsd: 0.045,
+  hfCreditUsd: 0.0575,
   dmAlertEnabled: true,
   dmClearButton: true,
   dmVolume: 80,
